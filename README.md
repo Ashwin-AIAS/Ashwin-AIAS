@@ -1,7 +1,7 @@
 # Hi there,  
 
 I'm Ashwin! 👋    
-    
+      
 ### About Me    
 
 I'm a passionate AI Engineer with a background in Mechanical Engineering, currently pursuing my Master's in AI for Autonomous Systems.  
