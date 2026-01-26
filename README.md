@@ -2,7 +2,7 @@
 
 I'm Ashwin! 👋    
   
-### About Me  
+### About Me    
 
 I'm a passionate AI Engineer with a background in Mechanical Engineering, currently pursuing my Master's in AI for Autonomous Systems.  
 I’m deeply interested in the real-world applications of **computer vision**, **deep learning**, and **reinforcement learning**, especially within the automotive sector.  
