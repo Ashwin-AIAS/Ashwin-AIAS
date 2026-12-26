@@ -9,14 +9,6 @@ from fontTools.varLib.instancer import instantiateVariableFont
 
 FONT = pathlib.Path(__file__).parent / "fonts" / "Archivo.woff2"
 
-THEMES = {
-    # ink: text and torso, left / right: the body sides (COCO style), cam: what the camera sees
-    "light": dict(ink="#17323B", soft="#5B7079", faint="#C9D3D7", left="#E8590C", right="#1971C2",
-                  cam="#C2255C", page="#FFFFFF"),
-    "dark": dict(ink="#E4EEF1", soft="#93A7AF", faint="#36454C", left="#FF922B", right="#4DABF7",
-                 cam="#FF7AA2", page="#0D1117"),
-}
-
 
 @functools.lru_cache(None)
 def face(wdth, wght):

@@ -7,10 +7,11 @@ import random
 
 import numpy as np
 
-from svgkit import THEMES, fmt, text
+from svgkit import fmt, text
 
 OUT = pathlib.Path(__file__).resolve().parents[1]
 W, H = 400, 190
+COLORS = dict(ink="#E9F2F4", soft="#8FA6AF", faint="#33505A", left="#FF922B", right="#4DABF7", cam="#FF6B9A", page="#0A1A21")
 
 
 def mix(a, b, t):
@@ -18,10 +19,10 @@ def mix(a, b, t):
     return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(pa, pb))
 
 
-def save(name, theme, title, css, body):
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{title}"><title>{title}</title>'
-           f'<style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>{body}</svg>')
-    (OUT / f"{name}-{theme}.svg").write_text(svg, encoding="utf-8")
+def save(name, c, title, css, body):
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -24 {W + 52} {H + 48 + 18}" role="img" aria-label="{title}"><title>{title}</title>'
+           f'<style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style><rect x="-26" y="-24" width="{W + 52}" height="{H + 48}" rx="14" fill="{c["page"]}"/>{body}</svg>')
+    (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
     return len(svg)
 
 
@@ -36,7 +37,7 @@ def phone(x, y, c):
             f'<path d="M{x - 6} {y + 30}h12" stroke="{c["ink"]}" stroke-width="3" stroke-linecap="round"/>')
 
 
-def posecoach(theme, c):
+def posecoach(c):
     # one frame, ten times slower than real time: 105 ms out, 58.5 ms on the server, 105 ms back
     y1, y2, a, b = 50, 142, 29, 246
     css = (f'.f{{animation:f 2.69s linear infinite}}@keyframes f{{0%{{transform:none}}39%{{transform:translateX({b - a - 32}px)}}'
@@ -50,10 +51,10 @@ def posecoach(theme, c):
             + phone(a, y2, c) + f'<circle cx="{a}" cy="{y2 - 4}" r="10" fill="none" stroke="{c["faint"]}" stroke-width="3"/>'
             f'<circle class="o" cx="{a}" cy="{y2 - 14}" r="6" fill="{c["right"]}"/>'
             + word("269 ms", 398, y1 + 11, 32, c["cam"], anchor="end") + word("75 ms", 398, y2 + 11, 32, c["right"], anchor="end"))
-    return save("posecoach", theme, "One frame travels from the phone to a server and back in 269 ms. On the phone alone it takes 75 ms.", css, body)
+    return save("posecoach", c, "One frame travels from the phone to a server and back in 269 ms. On the phone alone it takes 75 ms.", css, body)
 
 
-def minicnn(theme, c):
+def minicnn(c):
     # Im2Col: every 3 x 3 window of the image becomes one column of the matrix
     rnd = random.Random(4)
     val = [[rnd.random() for _ in range(4)] for _ in range(4)]
@@ -71,10 +72,10 @@ def minicnn(theme, c):
             f'<rect x="{mx + k * (m + 5)}" y="{my + n * m}" width="{m}" height="{m - 2}" rx="2" fill="{shade[p + n // 3][q + n % 3]}"/>' for n in range(9)) + "</g>"
     body += (f'<rect class="w" x="{gx - 3.5}" y="{gy - 3.5}" width="{3 * s + 4}" height="{3 * s + 4}" rx="5" fill="none" stroke="{c["ink"]}" stroke-width="5"/>'
              f'<path d="M196 95h58m-14-13l14 13l-14 13" fill="none" stroke="{c["ink"]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
-    return save("minicnn", theme, "Im2Col: a 3 by 3 window slides over an image and each position becomes one column of a matrix.", css, body)
+    return save("minicnn", c, "Im2Col: a 3 by 3 window slides over an image and each position becomes one column of a matrix.", css, body)
 
 
-def rag(theme, c):
+def rag(c):
     # reciprocal rank fusion, as in the repo: score = 1 / (60 + vector rank) + 1 / (60 + keyword rank)
     vec, kw = ["C", "A", "B", "D"], ["A", "D", "E", "B"]
     ln = {"A": (56, 40), "B": (48, 58), "C": (58, 34), "D": (44, 52), "E": (54, 46)}
@@ -104,10 +105,10 @@ def rag(theme, c):
     for i, d in enumerate(out):
         body += passage(162, y5[i], d, c["cam"] if i == 0 else c["soft"], 1 if i == 0 else .5)
     body += f'<rect x="153" y="3" width="94" height="38" rx="6" fill="none" stroke="{c["cam"]}" stroke-width="4"/>'
-    return save("rag", theme, "Two rankings of the same passages, one by meaning and one by keyword, merge into one list. The passage near the top of both comes first.", css, body)
+    return save("rag", c, "Two rankings of the same passages, one by meaning and one by keyword, merge into one list. The passage near the top of both comes first.", css, body)
 
 
-def jarvis(theme, c):
+def jarvis(c):
     rnd = random.Random(7)
     n, body = 31, ""
     css = ("@keyframes v{0%,46%,100%{transform:scaleY(calc(.07 + var(--a) * .22))}8%{transform:scaleY(var(--a))}18%{transform:scaleY(var(--b))}28%{transform:scaleY(var(--c))}38%{transform:scaleY(var(--d))}}"
@@ -124,10 +125,10 @@ def jarvis(theme, c):
     body += (f'<path d="M16 117l11 10l-11 10" fill="none" stroke="{c["ink"]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
              f'<clipPath id="k"><rect class="t" x="40" y="108" width="{w + 6:.0f}" height="40"/></clipPath><path clip-path="url(#k)" fill="{c["ink"]}" d="{cmd}"/>'
              f'<path class="r" d="M46 158h96M46 175h64M190 158h70M190 175h104" stroke="{c["soft"]}" stroke-width="5" stroke-linecap="round"/>')
-    return save("jarvis", theme, "A voice waveform turns into a typed terminal command and its output.", css, body)
+    return save("jarvis", c, "A voice waveform turns into a typed terminal command and its output.", css, body)
 
 
-def fusion(theme, c):
+def fusion(c):
     # real output of multisensor_fusion_demo.py (seed 0), saved in fusion_track.npz
     d = np.load(pathlib.Path(__file__).parent / "fusion_track.npz")
     est, lid, cam, n = d["est"], d["lidar"], d["camera"], len(d["est"])
@@ -160,10 +161,10 @@ def fusion(theme, c):
             kf.append(f"{i / (len(line) - 1) * end * 100:.1f}%{{stroke-dashoffset:{leng - acc:.0f}}}")
     css += f"@keyframes l{{{''.join(kf)}100%{{stroke-dashoffset:0}}}}.l{{stroke-dasharray:{leng + 2:.0f};animation:l {T}s linear -{T * end:.1f}s infinite}}"
     body += f'<path class="l" d="M{"L".join(f"{fmt(x)} {fmt(y)}" for x, y in line)}" fill="none" stroke="{c["ink"]}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>'
-    return save("fusion", theme, "Scattered camera positions and denser LiDAR positions around one smooth line, the track a Kalman filter estimates from both and from radar speed.", css, body)
+    return save("fusion", c, "Scattered camera positions and denser LiDAR positions around one smooth line, the track a Kalman filter estimates from both and from radar speed.", css, body)
 
 
-def bat(theme, c):
+def bat(c):
     # equal time steps: the bat moves furthest between two steps where it is fastest
     px, py, r0, r1, a0, a1 = 200, 104, 26, 122, math.radians(-205), math.radians(38)
 
@@ -198,9 +199,8 @@ def bat(theme, c):
            f"45%,92%{{transform:rotate({math.degrees(a1):.1f}deg)}}100%{{transform:rotate({math.degrees(a0):.1f}deg)}}}}.s{{transform:rotate(-62deg);animation:s 3.4s infinite}}")
     body += (f'<g transform="translate({px} {py}) scale(1 .7)"><line class="s" x1="{r0}" x2="{r1}" y1="0" y2="0" stroke="{c["ink"]}" stroke-width="8" '
              'stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>')
-    return save("batswing", theme, "A bat drawn at equal time steps. The trail turns orange and thick where the tip is fastest.", css, body)
+    return save("batswing", c, "A bat drawn at equal time steps. The trail turns orange and thick where the tip is fastest.", css, body)
 
 
 if __name__ == "__main__":
-    for theme, c in THEMES.items():
-        print(theme, {f.__name__: f"{f(theme, c) // 1024} KB" for f in (posecoach, minicnn, rag, jarvis, fusion, bat)})
+    print({f.__name__: f"{f(COLORS) // 1024} KB" for f in (posecoach, minicnn, rag, jarvis, fusion, bat)})
